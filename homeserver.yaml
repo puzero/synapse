@@ -1,0 +1,81 @@
+server_name: "localhost"
+public_baseurl: "http://localhost:8008/"
+
+pid_file: /home/maksim/synapse/homeserver.pid
+
+listeners:
+  # Основной HTTP-лисенер для клиентов и федерации
+  - bind_addresses:
+      - "::1"          # IPv6 localhost
+      - "127.0.0.1"    # IPv4 localhost
+    port: 8008
+    type: http
+    tls: false            # TLS отключён, т.к. работаем через localhost
+    x_forwarded: true     # Разрешить заголовки X-Forwarded-For (если используете reverse proxy)
+    resources:
+      - names:
+          - client        # API для клиентов (Element и др.)
+          - federation    # Федерация с другими серверами
+        compress: false   # Не сжимать ответы (можно включить для экономии трафика)
+
+database:
+  name: psycopg2
+  args:
+    user: matrix           # пользователь, которого вы создали
+    password: 'Vfrcbv2006'  # пароль, который вы задали
+    database: matrix             # имя базы данных
+    host: localhost               # адрес сервера БД
+    port: 5432                    # стандартный порт PostgreSQL
+    cp_min: 5
+    cp_max: 10
+
+# Логирование (путь к файлу конфигурации логов)
+log_config: "/home/maksim/synapse/my.matrix.domain.log.config"
+
+# Папка для хранения медиафайлов (аватары, изображения и т.д.)
+media_store_path: /home/maksim/synapse/media_store
+
+registration_shared_secret: "7Q+6C3nH6*55VhmdN7qVXMWY4p6q#h-KsMcQm*0+wSwK9hC9FL"
+
+enable_registration: true
+
+report_stats: true
+
+# Секретные ключи (оставьте сгенерированные)
+macaroon_secret_key: "2apTV0CFJw9fTQvw3YVY6FTJRk@FnhWIzpW9d13uTlFdn;+yG9"
+form_secret: "&EUS*PHOrHT+*G@R=2U0PspM+_gYeXpgk2dXfA0nA^WccFP46I"
+
+# Ключ подписи (файл с ключом)
+signing_key_path: "/home/maksim/synapse/my.matrix.domain.signing.key"
+
+# Доверенные ключевые серверы (для проверки подписей федерации)
+trusted_key_servers:
+  - server_name: "matrix.org"
+
+# Разрешить регистрацию без каких-либо проверок (только для локального теста!)
+enable_registration_without_verification: true
+
+# Подавить предупреждение о доверенном ключевом сервере matrix.org
+suppress_key_server_warning: true
+# Дополнительные опции, полезные для локального теста:
+# Отключить проверку TLS при федерации (не рекомендуется в продакшене, но для localhost сойдёт)
+# federation_verify_certificates: false
+
+# Если нужно, чтобы сервер отвечал на все запросы к любым виртуальным хостам
+# (не обязательно для localhost)
+# serve_server_wellknown: true
+
+# Настройки скорости регистрации, чтобы избежать флуда (для теста можно снять лимиты)
+rc_message:
+  per_second: 50
+  burst_count: 200
+
+rc_login:
+  address:
+    per_second: 50
+    burst_count: 200
+  user:
+    per_second: 50
+    burst_count: 200
+# Пределы размера загружаемых медиа (по умолчанию 10 МБ для изображений)
+# max_upload_size: 50M
